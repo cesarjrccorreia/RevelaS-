@@ -2,7 +2,7 @@ const express = require('express');
 const path = require('node:path');
 const { randomBytes } = require('node:crypto');
 const { drawRecipients } = require('./draw');
-const { AppError, validateParticipant, validateSettings } = require('./validation');
+const { AppError, validateOrganizer, validateParticipant, validateSettings } = require('./validation');
 
 const token = () => randomBytes(32).toString('hex');
 const route = (handler) => (req, res, next) => Promise.resolve(handler(req, res)).catch(next);
@@ -35,7 +35,7 @@ function createApp(pool) {
 
   async function getDrawing(client, organizerToken, lock = false) {
     const result = await client.query(
-      `SELECT id, suggested_value AS "suggestedValue",
+      `SELECT id, invitation_token AS "invitationToken", description, suggested_value AS "suggestedValue",
               to_char(reveal_date, 'YYYY-MM-DD') AS "revealDate", drawn_at AS "drawnAt"
          FROM drawings WHERE organizer_token = $1${lock ? ' FOR UPDATE' : ''}`,
       [organizerToken]
@@ -49,9 +49,43 @@ function createApp(pool) {
   }
 
   app.post('/api/drawings', route(async (req, res) => {
+    const organizer = validateOrganizer(req.body || {});
     const organizerToken = token();
-    await pool.query('INSERT INTO drawings (organizer_token) VALUES ($1)', [organizerToken]);
+    await pool.query(
+      'INSERT INTO drawings (organizer_token, invitation_token, organizer_name, organizer_email, organizer_phone) VALUES ($1, $2, $3, $4, $5)',
+      [organizerToken, token(), organizer.name, organizer.email, organizer.phone]
+    );
     res.status(201).json({ organizerToken });
+  }));
+
+  async function getInvitation(client, invitationToken, lock = false) {
+    const result = await client.query(
+      `SELECT id, description, suggested_value AS "suggestedValue",
+              to_char(reveal_date, 'YYYY-MM-DD') AS "revealDate", drawn_at AS "drawnAt"
+         FROM drawings WHERE invitation_token = $1${lock ? ' FOR UPDATE' : ''}`,
+      [invitationToken]
+    );
+    if (!result.rows.length) throw new AppError(404, 'Convite não encontrado. Confira seu link.');
+    return result.rows[0];
+  }
+
+  app.get('/api/invitations/:invitationToken', route(async (req, res) => {
+    const { description, suggestedValue, revealDate, drawnAt } = await getInvitation(pool, req.params.invitationToken);
+    res.json({ description, suggestedValue, revealDate, closed: Boolean(drawnAt) });
+  }));
+
+  app.post('/api/invitations/:invitationToken/participants', route(async (req, res) => {
+    const participant = validateParticipant(req.body || {});
+    const resultToken = token();
+    await transaction(async (client) => {
+      const drawing = await getInvitation(client, req.params.invitationToken, true);
+      ensureOpen(drawing);
+      await client.query(
+        'INSERT INTO participants (drawing_id, name, contact, gift_suggestion, result_token) VALUES ($1, $2, $3, $4, $5)',
+        [drawing.id, participant.name, participant.contact, participant.giftSuggestion, resultToken]
+      );
+    });
+    res.status(201).json({ resultToken });
   }));
 
   app.get('/api/drawings/:organizerToken', route(async (req, res) => {
@@ -96,8 +130,8 @@ function createApp(pool) {
     await transaction(async (client) => {
       const drawing = await getDrawing(client, req.params.organizerToken, true);
       ensureOpen(drawing);
-      await client.query('UPDATE drawings SET suggested_value = $1, reveal_date = $2 WHERE id = $3',
-        [settings.suggestedValue, settings.revealDate, drawing.id]);
+      await client.query('UPDATE drawings SET description = $1, suggested_value = $2, reveal_date = $3 WHERE id = $4',
+        [settings.description, settings.suggestedValue, settings.revealDate, drawing.id]);
     });
     res.json({ message: 'Configurações salvas.' });
   }));
@@ -119,16 +153,19 @@ function createApp(pool) {
 
   app.get('/api/results/:resultToken', route(async (req, res) => {
     const result = await pool.query(
-      `SELECT giver.name AS "participantName", recipient.name AS "recipientName",
+      `SELECT giver.name AS "participantName", d.drawn_at AS "drawnAt", recipient.name AS "recipientName",
               recipient.gift_suggestion AS "giftSuggestion",
               d.suggested_value AS "suggestedValue", to_char(d.reveal_date, 'YYYY-MM-DD') AS "revealDate"
          FROM participants giver
-         JOIN drawings d ON d.id = giver.drawing_id AND d.drawn_at IS NOT NULL
-         JOIN participants recipient ON recipient.id = giver.recipient_id AND recipient.drawing_id = d.id
+         JOIN drawings d ON d.id = giver.drawing_id
+         LEFT JOIN participants recipient ON recipient.id = giver.recipient_id AND recipient.drawing_id = d.id
         WHERE giver.result_token = $1`, [req.params.resultToken]
     );
     if (!result.rows.length) throw new AppError(404, 'Resultado não encontrado. Confira seu link.');
-    res.json(result.rows[0]);
+    const { drawnAt, ...data } = result.rows[0];
+    if (!drawnAt) return res.json({ participantName: data.participantName, pending: true });
+    if (!data.recipientName) throw new Error('Sorteio realizado sem destinatário para participante.');
+    res.json({ ...data, pending: false });
   }));
 
   app.use('/api', (req, res) => res.status(404).json({ error: 'Endereço não encontrado.' }));

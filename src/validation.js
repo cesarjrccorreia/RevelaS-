@@ -24,7 +24,24 @@ function validateParticipant(body) {
   return { name, contact, giftSuggestion };
 }
 
+function validateOrganizer(body) {
+  const name = text(body.name, 'Nome', 100, true);
+  const email = text(body.email, 'E-mail', 150, true);
+  const phone = text(body.phone, 'Telefone', 30, true);
+  if (!/[\p{L}]/u.test(name) || !/^[\p{L}\p{M}\s.'’-]+$/u.test(name)) {
+    throw new AppError(400, 'Informe um nome válido.');
+  }
+  if (!/^[a-zA-Z0-9!#$%&'*+/=?^_\x60{|}~-]+(?:\.[a-zA-Z0-9!#$%&'*+/=?^_\x60{|}~-]+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/.test(email)) {
+    throw new AppError(400, 'Informe um e-mail válido.');
+  }
+  if (!/^\+?[\d\s().-]+$/.test(phone) || !/^\d{10,15}$/.test(phone.replace(/\D/g, ''))) {
+    throw new AppError(400, 'Informe um telefone válido, com DDD.');
+  }
+  return { name, email, phone };
+}
+
 function validateSettings(body) {
+  const description = text(body.description, 'Descrição do evento', 2000);
   let suggestedValue = null;
   if (body.suggestedValue !== '' && body.suggestedValue != null) {
     const value = body.suggestedValue;
@@ -45,7 +62,7 @@ function validateSettings(body) {
       throw new AppError(400, 'Informe uma data de revelação válida.');
     }
   }
-  return { suggestedValue, revealDate };
+  return { description, suggestedValue, revealDate };
 }
 
-module.exports = { AppError, validateParticipant, validateSettings };
+module.exports = { AppError, validateOrganizer, validateParticipant, validateSettings };

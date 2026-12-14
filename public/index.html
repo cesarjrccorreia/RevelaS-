@@ -32,12 +32,48 @@
       </div>
     </section>
 
+    <section id="create-section" class="result-wrap" hidden>
+      <div class="card save-organizer-card">
+        <span class="eyebrow">VAMOS COMEÇAR?</span>
+        <h2>Seus dados de organizador</h2>
+        <p>Preencha seus dados para criar o amigo secreto.</p>
+        <form id="create-form" novalidate>
+          <label for="organizer-name">Nome</label>
+          <input id="organizer-name" name="name" autocomplete="name" maxlength="100" required>
+          <label for="organizer-email">E-mail</label>
+          <input id="organizer-email" name="email" type="email" autocomplete="email" maxlength="150" required>
+          <label for="organizer-phone">Telefone</label>
+          <input id="organizer-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" placeholder="(XX) XXXXX-XXXX" aria-describedby="organizer-phone-note" required>
+          <p id="organizer-phone-note" class="field-note">Informe de 10 a 15 dígitos, incluindo o DDD e, se necessário, o código do país.</p>
+          <p class="field-note">Seus dados são armazenados com o evento e não são exibidos aos convidados.</p>
+          <button type="submit" class="button button-primary full">Criar meu amigo secreto</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="save-organizer-section" class="result-wrap" hidden>
+      <div class="card save-organizer-card">
+        <span class="eyebrow">ANTES DE CONTINUAR</span>
+        <h2>Guarde seu link de organizador</h2>
+        <p>Este link é a única forma de voltar e administrar seu amigo secreto. Ele não pode ser recuperado.</p>
+        <p class="private-note">Não compartilhe este link com os participantes. Quem tiver acesso a ele poderá administrar o sorteio.</p>
+        <label for="organizer-link">Seu link de organizador</label>
+        <input id="organizer-link" type="text" readonly>
+        <button id="copy-new-organizer" class="button button-primary full" type="button">Copiar link do organizador</button>
+        <button id="continue-to-organizer" class="button button-outline full" type="button">Avançar para a organização →</button>
+      </div>
+    </section>
+
     <section id="organizer" hidden>
       <div class="section-heading">
         <div><span class="eyebrow">VAMOS COMEÇAR?</span><h2>Organize a sua troca <span class="heading-heart">♥</span></h2><p>Alguns detalhes e a surpresa já pode acontecer.</p></div>
         <button id="copy-organizer" class="button button-outline">Copiar link do organizador</button>
       </div>
       <p class="private-note">Guarde seu link de organizador em um lugar seguro. Ele dá acesso à administração e não pode ser recuperado.</p>
+      <section class="card invite-card">
+        <div><h3>Convide os participantes</h3><p>Compartilhe este link para que cada pessoa faça seu cadastro.</p></div>
+        <button id="copy-invitation" class="button button-outline" type="button">Copiar link de convite</button>
+      </section>
       <div class="layout">
         <section class="card participants-card">
           <div class="card-title"><span class="step">01</span><div><h3>Participantes</h3><p>Adicione quem vai participar. Mínimo de 3 pessoas.</p></div></div>
@@ -57,6 +93,8 @@
         <section class="card draw-card">
           <div class="card-title"><span class="step yellow">02</span><div><h3>Hora do sorteio</h3><p>Defina os detalhes. Ninguém tira a si mesmo!</p></div></div>
           <form id="settings-form">
+            <label for="description">Descrição do evento <span>(opcional)</span></label>
+            <textarea id="description" name="description" maxlength="2000" rows="4" placeholder="Conte aos convidados sobre a troca"></textarea>
             <label for="value">Valor sugerido <span>(opcional)</span></label>
             <div class="money-input"><span>R$</span><input id="value" name="suggestedValue" type="number" min="0" max="99999999.99" step="0.01" placeholder="50,00"></div>
             <label for="date">Data da revelação <span>(opcional)</span></label>
@@ -77,20 +115,49 @@
       </section>
     </section>
 
+    <section id="invitation-section" class="result-wrap" hidden>
+      <div class="card">
+        <span class="eyebrow">VOCÊ FOI CONVIDADO!</span>
+        <h2>Participe do amigo secreto</h2>
+        <p id="invitation-description" class="event-description" hidden></p>
+        <p id="invitation-value" class="field-note" hidden></p>
+        <p id="invitation-date" class="field-note" hidden></p>
+        <p id="invitation-closed" hidden>As inscrições estão encerradas porque o sorteio já foi realizado.</p>
+        <form id="invitation-form">
+          <label for="guest-name">Nome</label>
+          <input id="guest-name" name="name" maxlength="100" required>
+          <label for="guest-contact">E-mail ou WhatsApp</label>
+          <input id="guest-contact" name="contact" maxlength="150" placeholder="E-mail ou número com DDD" required>
+          <label for="guest-gift">Sugestão de presente <span>(opcional)</span></label>
+          <input id="guest-gift" name="giftSuggestion" maxlength="500">
+          <button type="submit" class="button button-primary full">Confirmar participação</button>
+        </form>
+        <div id="registration-success" hidden>
+          <h3>Cadastro confirmado!</h3>
+          <p>Guarde seu link individual para descobrir quem você tirou após o sorteio. Não o compartilhe.</p>
+          <a id="personal-result-link"></a>
+          <button id="copy-result" type="button" class="button button-outline full">Copiar meu link individual</button>
+        </div>
+      </div>
+    </section>
+
     <section id="result-section" class="result-wrap" hidden>
       <div class="card result-card">
         <span class="eyebrow">SHHH... É SEGREDO!</span>
         <div class="result-symbol" aria-hidden="true">✦</div>
         <h2>Uma surpresa para <span id="result-participant"></span></h2>
-        <p>Você tirou...</p>
-        <strong class="result-name" id="result-recipient"></strong>
-        <p id="result-gift" class="result-detail" hidden></p>
-        <p id="result-value" class="result-detail" hidden></p>
-        <p id="result-date" class="result-detail" hidden></p>
+        <p id="result-pending" hidden>O sorteio ainda não foi realizado. Guarde este link e volte depois.</p>
+        <div id="result-revealed" hidden>
+          <p>Você tirou...</p>
+          <strong class="result-name" id="result-recipient"></strong>
+          <p id="result-gift" class="result-detail" hidden></p>
+          <p id="result-value" class="result-detail" hidden></p>
+          <p id="result-date" class="result-detail" hidden></p>
+        </div>
         <p class="field-note">Guarde este segredo e não compartilhe seu link.</p>
       </div>
     </section>
-    <footer>Feito para celebrar os bons encontros <span aria-hidden="true">♥</span></footer>
+    <footer>Feito pela Astlan <span aria-hidden="true">♥</span> · <a href="https://www.instagram.com/astlansoftware/" target="_blank" rel="noopener noreferrer">@astlansoftware</a></footer>
   </main>
 </body>
 </html>
