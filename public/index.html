@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#f8f6f1">
+  <title>RevelaSó — amigo secreto sem complicação</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/"> <span class="brand-icon" aria-hidden="true">✦</span> RevelaSó<span class="brand-dot">.</span></a>
+    <span class="header-note">Mais carinho, menos complicação <span aria-hidden="true">♡</span></span>
+  </header>
+
+  <main class="shell">
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+    <section id="landing" class="landing">
+      <div class="hero-copy">
+        <span class="eyebrow"><span aria-hidden="true">✦</span> MOMENTOS QUE APROXIMAM</span>
+        <h1>Seu amigo secreto,<br><em>sem complicação.</em></h1>
+        <p>Reúna suas pessoas favoritas, sorteie e deixe a magia da surpresa acontecer.</p>
+        <button id="start" class="button button-primary">Criar meu amigo secreto <span aria-hidden="true">→</span></button>
+        <p class="hero-footnote"><span aria-hidden="true">✓</span> Simples de organizar. Especial de viver.</p>
+      </div>
+      <div class="hero-art" aria-label="Ilustração de presente">
+        <span class="art-sparkle sparkle-one">✦</span><span class="art-sparkle sparkle-two">✳</span>
+        <div class="gift" aria-hidden="true"><div class="bow bow-left"></div><div class="bow bow-right"></div><div class="gift-lid"></div><div class="gift-box"></div><div class="ribbon"></div></div>
+        <span class="art-caption">O melhor presente é estar junto <span aria-hidden="true">♥</span></span>
+      </div>
+    </section>
+
+    <section id="organizer" hidden>
+      <div class="section-heading">
+        <div><span class="eyebrow">VAMOS COMEÇAR?</span><h2>Organize a sua troca <span class="heading-heart">♥</span></h2><p>Alguns detalhes e a surpresa já pode acontecer.</p></div>
+        <button id="copy-organizer" class="button button-outline">Copiar link do organizador</button>
+      </div>
+      <p class="private-note">Guarde seu link de organizador em um lugar seguro. Ele dá acesso à administração e não pode ser recuperado.</p>
+      <div class="layout">
+        <section class="card participants-card">
+          <div class="card-title"><span class="step">01</span><div><h3>Participantes</h3><p>Adicione quem vai participar. Mínimo de 3 pessoas.</p></div></div>
+          <form id="participant-form">
+            <label for="name">Nome</label>
+            <input id="name" name="name" maxlength="100" placeholder="Ex.: Ana Souza" required>
+            <label for="contact">E-mail ou WhatsApp</label>
+            <input id="contact" name="contact" maxlength="150" placeholder="E-mail ou número com DDD" required>
+            <label for="gift">Sugestão de presente <span>(opcional)</span></label>
+            <input id="gift" name="giftSuggestion" maxlength="500" placeholder="O que essa pessoa gostaria de ganhar?">
+            <button type="submit" class="button button-primary full"><span aria-hidden="true">＋</span> Adicionar pessoa</button>
+          </form>
+          <div class="list-heading"><h4>Adicionados <span id="list-count">(0)</span></h4><span class="tiny-heart" aria-hidden="true">♥</span></div>
+          <ul id="participant-list" class="participant-list"></ul>
+          <p id="empty-list" class="empty-list">As pessoas adicionadas vão aparecer aqui.</p>
+        </section>
+        <section class="card draw-card">
+          <div class="card-title"><span class="step yellow">02</span><div><h3>Hora do sorteio</h3><p>Defina os detalhes. Ninguém tira a si mesmo!</p></div></div>
+          <form id="settings-form">
+            <label for="value">Valor sugerido <span>(opcional)</span></label>
+            <div class="money-input"><span>R$</span><input id="value" name="suggestedValue" type="number" min="0" max="99999999.99" step="0.01" placeholder="50,00"></div>
+            <label for="date">Data da revelação <span>(opcional)</span></label>
+            <input id="date" name="revealDate" type="date">
+            <p class="field-note">A data é informativa e não bloqueia o acesso aos resultados.</p>
+            <button id="save-settings" class="button button-outline full" type="submit">Salvar configurações</button>
+          </form>
+          <div class="count-area"><div class="count-bubble"><strong id="big-count">0</strong><span>pessoas</span></div><p>Quanto mais gente,<br><strong>mais especial!</strong></p></div>
+          <button id="draw-button" class="button button-dark full">Realizar sorteio <span aria-hidden="true">✦</span></button>
+          <p class="field-note center">O sorteio é definitivo e não pode ser alterado.</p>
+        </section>
+      </div>
+      <section id="share-section" class="card share-card" hidden>
+        <div class="card-title"><span class="step">✦</span><div><h3>Tudo pronto para a surpresa!</h3><p>Envie a cada pessoa somente o próprio link. Não compartilhe o link do organizador.</p></div></div>
+        <label class="checkbox"><input type="checkbox" id="whatsapp-enabled" checked> Mostrar opção de enviar por WhatsApp</label>
+        <div id="share-list" class="share-list"></div>
+        <p class="field-note">O WhatsApp será aberto com uma mensagem pronta. Você precisa confirmar cada envio.</p>
+      </section>
+    </section>
+
+    <section id="result-section" class="result-wrap" hidden>
+      <div class="card result-card">
+        <span class="eyebrow">SHHH... É SEGREDO!</span>
+        <div class="result-symbol" aria-hidden="true">✦</div>
+        <h2>Uma surpresa para <span id="result-participant"></span></h2>
+        <p>Você tirou...</p>
+        <strong class="result-name" id="result-recipient"></strong>
+        <p id="result-gift" class="result-detail" hidden></p>
+        <p id="result-value" class="result-detail" hidden></p>
+        <p id="result-date" class="result-detail" hidden></p>
+        <p class="field-note">Guarde este segredo e não compartilhe seu link.</p>
+      </div>
+    </section>
+    <footer>Feito para celebrar os bons encontros <span aria-hidden="true">♥</span></footer>
+  </main>
+</body>
+</html>
