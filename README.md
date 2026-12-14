@@ -18,6 +18,17 @@ Para desenvolvimento, `npm run dev` reinicia o servidor quando os arquivos Node.
 
 Para executar o teste de integração, defina `TEST_DATABASE_URL` com a conexão PostgreSQL e execute `node --test`. O teste cria e remove um esquema isolado nesse banco.
 
+## Executar com Docker Compose
+
+É necessário ter Docker com o plugin Compose, um PostgreSQL acessível e um banco vazio. O Compose inicia apenas a aplicação e usa a rede externa `astlan_network`; crie-a com `docker network create astlan_network` se ela ainda não existir.
+
+1. Copie `.env.example` para `.env` e configure `DATABASE_URL`. Se o PostgreSQL estiver em outro container conectado à `astlan_network`, use o nome do serviço ou container como host e a porta interna do PostgreSQL, em vez de `localhost`. O usuário deve ter permissão para criar e alterar tabelas e índices.
+2. Ajuste `PORT` no `.env` se desejar alterar a porta publicada no host (padrão: `3000`).
+3. Execute `docker compose up -d --build` e acesse `http://localhost:3000`, ou a porta escolhida. A porta é publicada apenas em `127.0.0.1`, como no modelo de referência.
+4. Para acompanhar a inicialização, use `docker compose logs -f app`; para parar a aplicação, execute `docker compose down`.
+
+Dentro do container, `localhost` aponta para a própria aplicação, não para o host ou outro container. Se o PostgreSQL estiver fora do Docker, configure um endereço acessível a partir da rede Docker. A rede externa e o banco não são removidos pelo `docker compose down`.
+
 ## Como funciona
 
 1. Informe nome, e-mail e telefone com DDD para criar o sorteio e **copie o link do organizador** antes de avançar. Esses dados são armazenados com o evento e não são exibidos aos convidados. A validação verifica o formato, mas não confirma a titularidade do e-mail ou telefone. O link permite gerenciar a lista e compartilhar os resultados; guarde-o com cuidado, pois não há recuperação.
