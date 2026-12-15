@@ -289,6 +289,16 @@ $('#continue-to-organizer').addEventListener('click', () => {
 $('#copy-organizer').addEventListener('click', () => copyLink(linkFor('organizador', organizerToken)));
 $('#copy-invitation').addEventListener('click', () => copyLink(linkFor('convite', drawing.invitationToken)));
 $('#copy-result').addEventListener('click', () => copyLink($('#personal-result-link').href));
+$('#register-another').addEventListener('click', () => {
+  const form = $('#invitation-form');
+  form.reset();
+  $('#registration-success').hidden = true;
+  $('#personal-result-link').removeAttribute('href');
+  $('#personal-result-link').textContent = '';
+  message('');
+  form.hidden = false;
+  $('#guest-name').focus();
+});
 $('#invitation-form').addEventListener('submit', (event) => {
   event.preventDefault();
   const form = event.currentTarget;

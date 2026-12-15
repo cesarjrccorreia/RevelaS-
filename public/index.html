@@ -135,8 +135,11 @@
         <div id="registration-success" hidden>
           <h3>Cadastro confirmado!</h3>
           <p>Guarde seu link individual para descobrir quem você tirou após o sorteio. Não o compartilhe.</p>
-          <a id="personal-result-link"></a>
-          <button id="copy-result" type="button" class="button button-outline full">Copiar meu link individual</button>
+          <div class="result-link-frame">
+            <a id="personal-result-link"></a>
+            <button id="copy-result" type="button" class="button button-outline" aria-label="Copiar meu link individual">Copiar</button>
+          </div>
+          <button id="register-another" type="button" class="button button-primary full">Cadastrar outra pessoa</button>
         </div>
       </div>
     </section>
