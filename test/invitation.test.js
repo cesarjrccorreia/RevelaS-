@@ -23,8 +23,9 @@ test('convites, migração e resultados individuais', { skip: !process.env.TEST_
   )`);
   await pool.query("INSERT INTO drawings (organizer_token) VALUES ('old-organizer')");
   await initializeDatabase(pool);
-  const legacy = await pool.query("SELECT invitation_token FROM drawings WHERE organizer_token = 'old-organizer'");
+  const legacy = await pool.query("SELECT invitation_token, organizer_consent_at FROM drawings WHERE organizer_token = 'old-organizer'");
   assert.match(legacy.rows[0].invitation_token, /^[a-f0-9]{64}$/);
+  assert.equal(legacy.rows[0].organizer_consent_at, null);
   await initializeDatabase(pool);
   const migratedAgain = await pool.query("SELECT invitation_token FROM drawings WHERE organizer_token = 'old-organizer'");
   assert.equal(migratedAgain.rows[0].invitation_token, legacy.rows[0].invitation_token);
@@ -42,9 +43,12 @@ test('convites, migração e resultados individuais', { skip: !process.env.TEST_
     return { status: response.status, data: await response.json() };
   }
 
-  const validOrganizer = { name: '  André D’Ávila  ', email: '  andre@example.com  ', phone: ' (11) 99999-9999 ' };
+  const validOrganizer = { name: '  André D’Ávila  ', email: '  andre@example.com  ', phone: ' (11) 99999-9999 ', consent: true };
   for (const invalid of [
     {},
+    { ...validOrganizer, consent: undefined },
+    { ...validOrganizer, consent: false },
+    { ...validOrganizer, consent: 'true' },
     { ...validOrganizer, name: '12345' },
     { ...validOrganizer, name: '   ' },
     { ...validOrganizer, email: 'andre@example' },
@@ -60,12 +64,14 @@ test('convites, migração e resultados individuais', { skip: !process.env.TEST_
   const created = await request('/api/drawings', 'POST', validOrganizer);
   assert.equal(created.status, 201);
   const savedOrganizer = await pool.query(
-    'SELECT organizer_name, organizer_email, organizer_phone FROM drawings WHERE organizer_token = $1',
+    'SELECT organizer_name, organizer_email, organizer_phone, organizer_consent_at FROM drawings WHERE organizer_token = $1',
     [created.data.organizerToken]
   );
-  assert.deepEqual(savedOrganizer.rows[0], {
+  const { organizer_consent_at: consentAt, ...organizerData } = savedOrganizer.rows[0];
+  assert.deepEqual(organizerData, {
     organizer_name: 'André D’Ávila', organizer_email: 'andre@example.com', organizer_phone: '(11) 99999-9999'
   });
+  assert.ok(consentAt instanceof Date);
   const organizer = `/api/drawings/${created.data.organizerToken}`;
   const drawing = await request(organizer);
   const invitation = `/api/invitations/${drawing.data.invitationToken}`;

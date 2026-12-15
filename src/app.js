@@ -52,7 +52,7 @@ function createApp(pool) {
     const organizer = validateOrganizer(req.body || {});
     const organizerToken = token();
     await pool.query(
-      'INSERT INTO drawings (organizer_token, invitation_token, organizer_name, organizer_email, organizer_phone) VALUES ($1, $2, $3, $4, $5)',
+      'INSERT INTO drawings (organizer_token, invitation_token, organizer_name, organizer_email, organizer_phone, organizer_consent_at) VALUES ($1, $2, $3, $4, $5, NOW())',
       [organizerToken, token(), organizer.name, organizer.email, organizer.phone]
     );
     res.status(201).json({ organizerToken });

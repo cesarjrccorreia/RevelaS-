@@ -31,7 +31,7 @@ Dentro do container, `localhost` aponta para a própria aplicação, não para o
 
 ## Como funciona
 
-1. Informe nome, e-mail e telefone com DDD para criar o sorteio e **copie o link do organizador** antes de avançar. Esses dados são armazenados com o evento e não são exibidos aos convidados. A validação verifica o formato, mas não confirma a titularidade do e-mail ou telefone. O link permite gerenciar a lista e compartilhar os resultados; guarde-o com cuidado, pois não há recuperação.
+1. Informe nome, e-mail e telefone com DDD e aceite o tratamento desses dados para criar e administrar o sorteio. A data do aceite é registrada para novos cadastros; registros anteriores não recebem aceite retroativo. **Copie o link do organizador** antes de avançar. Esses dados são armazenados com o evento e não são exibidos aos convidados. A validação verifica o formato, mas não confirma a titularidade do e-mail ou telefone. O link permite gerenciar a lista e compartilhar os resultados; guarde-o com cuidado, pois não há recuperação.
 2. Escreva e salve, se desejar, uma descrição do evento, o valor sugerido e a data da revelação. A descrição aparece no convite; a data é apenas informativa e não impede a consulta ao resultado.
 3. Compartilhe o **link de convite** para que as pessoas se cadastrem, ou adicione-as diretamente. São necessárias pelo menos três pessoas, com nome e e-mail ou número de WhatsApp com DDD. A sugestão de presente é opcional.
 4. Ao se cadastrar pelo convite, cada pessoa recebe um link individual e deve guardá-lo. Após guardar o link, é possível cadastrar outra pessoa pelo mesmo convite. Esse link mostra que o sorteio está pendente até sua realização.

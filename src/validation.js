@@ -37,6 +37,7 @@ function validateOrganizer(body) {
   if (!/^\+?[\d\s().-]+$/.test(phone) || !/^\d{10,15}$/.test(phone.replace(/\D/g, ''))) {
     throw new AppError(400, 'Informe um telefone válido, com DDD.');
   }
+  if (body.consent !== true) throw new AppError(400, 'É necessário aceitar o tratamento dos seus dados pessoais.');
   return { name, email, phone };
 }
 

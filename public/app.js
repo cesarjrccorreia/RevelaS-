@@ -276,7 +276,7 @@ createForm.addEventListener('submit', (event) => {
   if (!createForm.reportValidity()) return;
   run(async () => {
     const data = await api('/api/drawings', {
-      method: 'POST', body: JSON.stringify({ name: nameValue, email: emailValue, phone: phoneValue })
+      method: 'POST', body: JSON.stringify({ name: nameValue, email: emailValue, phone: phoneValue, consent: $('#organizer-consent').checked })
     });
     location.hash = `guardar=${encodeURIComponent(data.organizerToken)}`;
   });

@@ -8,4 +8,5 @@ textarea{font:inherit;width:100%;resize:vertical;background:#f6f8f4;border:1px s
 @media(max-width:700px){.invite-card{align-items:flex-start;flex-direction:column}}
 .save-organizer-card h2{font-family:"Playfair Display",Georgia,serif;font-size:30px;letter-spacing:-.035em;color:#193e2b}.save-organizer-card>p:not(.private-note){color:#718075;font-size:14px;line-height:1.6}.save-organizer-card .private-note{margin-top:22px}
 footer a{color:#31754e}
+.organizer-consent{align-items:flex-start;line-height:1.5;margin-top:16px}.organizer-consent input{flex-shrink:0;margin:3px 0 0}
 .result-link-frame{display:flex;align-items:center;gap:12px;background:#f6f8f4;border:1px solid #edf0e9;border-radius:8px;padding:12px}.result-link-frame #personal-result-link{flex:1;min-width:0}.result-link-frame .button{flex-shrink:0;min-height:40px;padding:0 12px}

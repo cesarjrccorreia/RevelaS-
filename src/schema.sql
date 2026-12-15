@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS drawings (
   organizer_name TEXT,
   organizer_email TEXT,
   organizer_phone TEXT,
+  organizer_consent_at TIMESTAMPTZ,
   description TEXT,
   suggested_value NUMERIC(10, 2),
   reveal_date DATE,
@@ -17,6 +18,7 @@ ALTER TABLE drawings ADD COLUMN IF NOT EXISTS description TEXT;
 ALTER TABLE drawings ADD COLUMN IF NOT EXISTS organizer_name TEXT;
 ALTER TABLE drawings ADD COLUMN IF NOT EXISTS organizer_email TEXT;
 ALTER TABLE drawings ADD COLUMN IF NOT EXISTS organizer_phone TEXT;
+ALTER TABLE drawings ADD COLUMN IF NOT EXISTS organizer_consent_at TIMESTAMPTZ;
 CREATE UNIQUE INDEX IF NOT EXISTS drawings_invitation_token_idx ON drawings(invitation_token);
 
 CREATE TABLE IF NOT EXISTS participants (
